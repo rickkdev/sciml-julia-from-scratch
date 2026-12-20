@@ -562,12 +562,15 @@ trajectory_rmse(pred::AbstractMatrix, truth::AbstractMatrix) = sqrt(mean(abs2, p
 
 Compare Incomplete Physics, Trained UDE, and SINDy Symbolic ODE across:
 - training trajectories (against clean ground truth)
-- long-horizon extrapolation (`t ∈ [0, 12]`)
+- long-horizon extrapolation strictly on the held-out segment (`t > t_train_end`, i.e. `t ∈ (5, 12]`)
 - unseen high-energy initial condition (`u0 = [2.2, 3.8]`)
 - in-distribution (`|ω| ≤ 3.5`) and out-of-distribution (`3.5 < |ω| ≤ 6.5`) missing-term error
 """
 function evaluate_models(dataset::Dataset, ude::UDEResult, sindy::SINDyResult)
     cfg = dataset.config
+    t_train_end = maximum(tr.t[end] for tr in dataset.train)
+    lh_extrap_mask = dataset.long_horizon.t .> t_train_end
+    @assert any(lh_extrap_mask) "long_horizon trajectory must extend past training window"
 
     ω_id = collect(range(-3.5, 3.5; length=141))
     ω_ood = vcat(collect(range(-6.5, -3.6; length=60)), collect(range(3.6, 6.5; length=60)))
@@ -579,9 +582,10 @@ function evaluate_models(dataset::Dataset, ude::UDEResult, sindy::SINDyResult)
         trajectory_rmse(predict_incomplete_trajectory(tr.u0, tr.t, cfg), tr.u_true)
         for tr in dataset.train
     )
+    inc_lh_pred = predict_incomplete_trajectory(dataset.long_horizon.u0, dataset.long_horizon.t, cfg)
     inc_long = trajectory_rmse(
-        predict_incomplete_trajectory(dataset.long_horizon.u0, dataset.long_horizon.t, cfg),
-        dataset.long_horizon.u_true,
+        inc_lh_pred[:, lh_extrap_mask],
+        dataset.long_horizon.u_true[:, lh_extrap_mask],
     )
     inc_high = trajectory_rmse(
         predict_incomplete_trajectory(dataset.high_energy.u0, dataset.high_energy.t, cfg),
@@ -595,9 +599,10 @@ function evaluate_models(dataset::Dataset, ude::UDEResult, sindy::SINDyResult)
         trajectory_rmse(predict_ude_trajectory(tr.u0, tr.t, ude; abstol=1e-8, reltol=1e-8), tr.u_true)
         for tr in dataset.train
     )
+    ude_lh_pred = predict_ude_trajectory(dataset.long_horizon.u0, dataset.long_horizon.t, ude; abstol=1e-8, reltol=1e-8)
     ude_long = trajectory_rmse(
-        predict_ude_trajectory(dataset.long_horizon.u0, dataset.long_horizon.t, ude; abstol=1e-8, reltol=1e-8),
-        dataset.long_horizon.u_true,
+        ude_lh_pred[:, lh_extrap_mask],
+        dataset.long_horizon.u_true[:, lh_extrap_mask],
     )
     ude_high = trajectory_rmse(
         predict_ude_trajectory(dataset.high_energy.u0, dataset.high_energy.t, ude; abstol=1e-8, reltol=1e-8),
@@ -611,9 +616,10 @@ function evaluate_models(dataset::Dataset, ude::UDEResult, sindy::SINDyResult)
         trajectory_rmse(predict_symbolic_trajectory(tr.u0, tr.t, sindy, cfg), tr.u_true)
         for tr in dataset.train
     )
+    sindy_lh_pred = predict_symbolic_trajectory(dataset.long_horizon.u0, dataset.long_horizon.t, sindy, cfg)
     sindy_long = trajectory_rmse(
-        predict_symbolic_trajectory(dataset.long_horizon.u0, dataset.long_horizon.t, sindy, cfg),
-        dataset.long_horizon.u_true,
+        sindy_lh_pred[:, lh_extrap_mask],
+        dataset.long_horizon.u_true[:, lh_extrap_mask],
     )
     sindy_high = trajectory_rmse(
         predict_symbolic_trajectory(dataset.high_energy.u0, dataset.high_energy.t, sindy, cfg),

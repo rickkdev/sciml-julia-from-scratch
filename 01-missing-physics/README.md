@@ -40,11 +40,11 @@ Running `scripts/run_discovery.jl` on CPU (~46 s training time) recovers:
 - **Parameter error:** `0.20%` on \(c_1\) (viscous friction), `0.10%` on \(c_2\) (quadratic drag)
 - **Neural residual fit:** \(R^2 = 0.999422\) (selected threshold \(\lambda = 0.04\))
 
-| Model | Train RMSE | Long-Horizon (`t ∈ [0, 12]`) | Unseen High-Energy IC (`u₀ = [2.2, 3.8]`) | Residual RMSE (ID `\|ω\| ≤ 3.5`) | Residual RMSE (OOD `3.5 < \|ω\| ≤ 6.5`) |
+| Model | Train RMSE | Long-Horizon (`t ∈ (5, 12]`) | Unseen High-Energy IC (`u₀ = [2.2, 3.8]`) | Residual RMSE (ID `\|ω\| ≤ 3.5`) | Residual RMSE (OOD `3.5 < \|ω\| ≤ 6.5`) |
 | - | -: | -: | -: | -: | -: |
-| Incomplete physics (gravity only) | 1.52586 | 2.33839 | 15.53286 | 2.71818 | 12.31030 |
-| Trained UDE (`Lux.jl` MLP) | 0.00376 | 0.01186 | 0.16755 | 0.10150 | 5.74089 |
-| **SINDy Symbolic ODE** | **0.00013** | **0.00013** | **0.00069** | **0.00122** | **0.00829** |
+| Incomplete physics (gravity only) | 1.52586 | 2.56769 | 15.53286 | 2.71818 | 12.31030 |
+| Trained UDE (`Lux.jl` MLP) | 0.00376 | 0.01514 | 0.16755 | 0.10150 | 5.74089 |
+| **SINDy Symbolic ODE** | **0.00013** | **0.00009** | **0.00069** | **0.00122** | **0.00829** |
 
 Notice the key lesson of SciML:
 - **UDE vs. Incomplete Physics:** Adding a small neural network inside the ODE reduces trajectory error by more than **100×** even from noisy observations.
