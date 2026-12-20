@@ -1,0 +1,55 @@
+{
+  "config": {
+    "c1_true": 0.25,
+    "c2_true": 0.4,
+    "g_over_L": 9.81,
+    "noise_std": 0.02
+  },
+  "metrics": {
+    "incomplete_physics": {
+      "high_energy_rmse": 15.532856671608851,
+      "long_horizon_rmse": 2.3383935511852814,
+      "residual_id_rmse": 2.718179341512277,
+      "residual_ood_rmse": 12.310300277609254,
+      "train_rmse": 1.5258639443907205
+    },
+    "sindy": {
+      "high_energy_rmse": 0.0006934212727457039,
+      "long_horizon_rmse": 0.00013436245143445315,
+      "residual_id_rmse": 0.0012247427639290424,
+      "residual_ood_rmse": 0.008287854450913802,
+      "train_rmse": 0.00012668588526265056
+    },
+    "ude": {
+      "high_energy_rmse": 0.1675511630933908,
+      "long_horizon_rmse": 0.011860578687990692,
+      "residual_id_rmse": 0.1014996701184125,
+      "residual_ood_rmse": 5.740886227242107,
+      "train_rmse": 0.003759169023242373
+    }
+  },
+  "sindy": {
+    "active_terms": [
+      "ω",
+      "ω*|ω|"
+    ],
+    "c1_recovered": 0.2504910525435929,
+    "c1_rel_error_pct": 0.1964210174371539,
+    "c2_recovered": 0.3996100713143447,
+    "c2_rel_error_pct": 0.09748217141383742,
+    "coefficients": {
+      "ω": -0.2504910525435929,
+      "ω*|ω|": -0.3996100713143447
+    },
+    "expression": "-0.2505*ω - 0.3996*ω*|ω|",
+    "residual_r2": 0.9994218142142781,
+    "residual_rmse": 0.03476313404144167,
+    "threshold": 0.04
+  },
+  "training": {
+    "final_loss": 0.0007001174478566505,
+    "initial_loss": 2.88654456372969,
+    "iterations": 402,
+    "wall_time_seconds": 48.15
+  }
+}
