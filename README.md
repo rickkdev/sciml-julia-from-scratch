@@ -1,2 +1,48 @@
 # sciml-julia-from-scratch
-Hands-on Scientific Machine Learning (SciML) in Julia: UDE + SINDy missing-physics discovery, PDE surrogates, and energy-conserving control.
+
+Build three hands-on **Scientific Machine Learning (SciML)** projects from scratch in Julia, all runnable on CPU with reproducible outputs and tests.
+
+This series complements [`rickkdev/neural-odes-from-scratch`](https://github.com/rickkdev/neural-odes-from-scratch): where that repository builds solvers and adjoints by hand in PyTorch, this repository uses [Julia's SciML ecosystem](https://sciml.ai/) to combine known physical equations with neural networks, symbolic discovery, surrogates, and structure-preserving control.
+
+## Why Julia SciML?
+
+A pure black-box neural network ignores physics we already know and often fails when extrapolating beyond the training window. A pure mechanistic model requires writing down every term by hand, including effects like nonlinear friction, turbulence, or unmodeled contact forces.
+
+**Scientific Machine Learning** bridges both worlds by keeping the known equations and letting machine learning fill in only what is missing or too slow to compute:
+
+- **`DifferentialEquations.jl`** integrates the known and hybrid dynamics with adaptive, high-order solvers.
+- **`Lux.jl`** defines explicit, stateless neural networks whose parameters live in plain arrays (`ComponentArrays.jl`) — ideal for passing directly into differential equation solvers.
+- **`SciMLSensitivity.jl`** differentiates through the ODE solver (via adjoint sensitivity methods) so gradients flow from trajectory losses back to neural network weights.
+- **`Optimization.jl`** pairs first-order optimizers (`Adam`) with quasi-Newton refinement (`L-BFGS`) under one interface.
+- **Sparse Identification of Nonlinear Dynamics (SINDy)** distills a trained neural residual back into a compact, human-readable symbolic equation that extrapolates cleanly.
+
+## The projects
+
+| # | Project | What you build | Status |
+| - | - | - | - |
+| 01 | [Missing-physics discovery](01-missing-physics/) | Embed a `Lux.jl` network inside a damped pendulum ODE (`DifferentialEquations.jl` + `SciMLSensitivity.jl`) to learn unknown nonlinear friction and aerodynamic drag from noisy trajectories, then recover the exact symbolic law with SINDy. | Available |
+| 02 | Fast PDE surrogate | Train a physics-informed / neural operator surrogate for a PDE and benchmark accuracy against numerical solver speedup. | Planned |
+| 03 | Energy-conserving robot control | Learn and control Hamiltonian/Lagrangian dynamics while preserving physical invariants. | Planned |
+
+## Run locally
+
+Install [Julia](https://julialang.org/downloads/) (1.10+ recommended, tested on Julia 1.13). Each project has its own `Project.toml` environment and generates its own synthetic data locally — no GPU or external downloads required.
+
+To run Project 1 end-to-end (train the UDE, run SINDy symbolic discovery, and regenerate all figures):
+
+```sh
+julia --project=01-missing-physics -e 'using Pkg; Pkg.instantiate()'
+julia --project=01-missing-physics 01-missing-physics/scripts/run_discovery.jl
+```
+
+To run Project 1's test suite:
+
+```sh
+julia --project=01-missing-physics -e 'using Pkg; Pkg.test()'
+```
+
+## Further reading
+
+- [Universal Differential Equations for Scientific Machine Learning](https://arxiv.org/abs/2001.04385) (Rackauckas et al., 2020)
+- [Discovering governing equations from data by sparse identification of nonlinear dynamical systems (SINDy)](https://www.pnas.org/doi/10.1073/pnas.1517384113) (Brunton et al., 2016)
+- [SciML Documentation](https://docs.sciml.ai/)

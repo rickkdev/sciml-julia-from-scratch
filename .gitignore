@@ -1,0 +1,5 @@
+Manifest.toml
+.DS_Store
+*.jl.cov
+*.jl.mem
+.ipynb_checkpoints/
