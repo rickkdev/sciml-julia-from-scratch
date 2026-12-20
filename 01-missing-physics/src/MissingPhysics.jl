@@ -383,18 +383,9 @@ function build_candidate_library(states::AbstractMatrix{<:Real})
     m = length(CANDIDATE_NAMES)
     Θ = Matrix{Float64}(undef, n, m)
     for i in 1:n
-        θ = states[1, i]
-        ω = states[2, i]
-        Θ[i, 1] = 1.0
-        Θ[i, 2] = θ
-        Θ[i, 3] = ω
-        Θ[i, 4] = θ^2
-        Θ[i, 5] = θ * ω
-        Θ[i, 6] = ω^2
-        Θ[i, 7] = ω * abs(ω)
-        Θ[i, 8] = ω^3
-        Θ[i, 9] = sin(θ)
-        Θ[i, 10] = cos(θ)
+        row = evaluate_candidates(states[1, i], states[2, i])
+        @assert length(row) == m "evaluate_candidates length ($(length(row))) must match CANDIDATE_NAMES ($m)"
+        Θ[i, :] = row
     end
     return Θ
 end
