@@ -134,7 +134,7 @@ function main()
     println("\n5. Benchmarking inference speed on CPU (101 × 51 = 5,151 space-time points per query)...")
     bench = benchmark_speedup(pinn, cfg; nx = 101, nt = 51, mol_nx = 201, n_trials = 15, sweep_size = 50)
     @printf("   Single slice (t=0.6) : MOL = %.2f ms | PINN = %.3f ms (%.0f× speedup)\n",
-        bench.mol_single_ms, bench.pinn_slice_ms, bench.slice_speedup)
+        bench.mol_slice_ms, bench.pinn_slice_ms, bench.slice_speedup)
     @printf("   Full field (101×51)  : MOL = %.2f ms | PINN = %.3f ms (%.1f× speedup)\n",
         bench.mol_single_ms, bench.pinn_field_ms, bench.field_speedup)
     @printf("   %d-ν batched sweep   : MOL = %.1f ms | PINN = %.2f ms (%.1f× speedup)\n",
@@ -180,6 +180,7 @@ function main()
         ),
         "speedup" => Dict(
             "grid_points" => bench.grid_points,
+            "mol_slice_ms" => bench.mol_slice_ms,
             "mol_single_ms" => bench.mol_single_ms,
             "pinn_slice_ms" => bench.pinn_slice_ms,
             "slice_speedup" => bench.slice_speedup,
@@ -358,25 +359,27 @@ function main()
     end
 
     bar_labels = [
-        "PINN\n(t=0.6 slice)",
-        "PINN\n(full field)",
-        "MOL\n(1 solve)",
-        "PINN\n($(bench.sweep_size)-ν sweep)",
-        "MOL\n($(bench.sweep_size)-ν sweep)",
+        "PINN\n(t=0.6)",
+        "MOL\n(t=0.6)",
+        "PINN\n(field)",
+        "MOL\n(field)",
+        "PINN\n($(bench.sweep_size)-ν)",
+        "MOL\n($(bench.sweep_size)-ν)",
     ]
     bar_vals = [
         bench.pinn_slice_ms,
+        bench.mol_slice_ms,
         bench.pinn_field_ms,
         bench.mol_single_ms,
         bench.pinn_sweep_ms,
         bench.mol_sweep_ms,
     ]
-    bar_colors = [:teal, :royalblue, :gray45, :royalblue, :gray45]
+    bar_colors = [:teal, :gray60, :royalblue, :gray45, :royalblue, :gray45]
     y_floor = 0.01
     p3b = bar(
-        1:5,
+        1:6,
         bar_vals;
-        xticks = (1:5, bar_labels),
+        xticks = (1:6, bar_labels),
         yscale = :log10,
         fillrange = y_floor,
         color = bar_colors,

@@ -26,6 +26,11 @@ using FastPDESurrogate
             # Viscous dissipation: L2 energy strictly decays over time
             energies = [sum(abs2, U_mol[:, j]) for j in eachindex(t)]
             @test all(diff(energies) .< 0.0)
+
+            # Single-slice solve integrates from t=0 to t=0.6 accurately
+            _, _, U_slice = solve_burgers_mol(ν; nx = 201, t_eval = [0.6])
+            U_slice_exact = solve_burgers_cole_hopf(ν, x, [0.6])
+            @test norm(U_slice - U_slice_exact) / norm(U_slice_exact) < 5e-3
         end
     end
 

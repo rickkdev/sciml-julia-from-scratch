@@ -86,6 +86,7 @@ struct ViscosityMetrics
 end
 
 struct SpeedupBenchmark
+    mol_slice_ms::Float64
     mol_single_ms::Float64
     pinn_slice_ms::Float64
     slice_speedup::Float64
@@ -205,7 +206,7 @@ function solve_burgers_mol(
         return nothing
     end
 
-    prob = ODEProblem(rhs!, u0, (t_eval[1], t_eval[end]))
+    prob = ODEProblem(rhs!, u0, (0.0, t_eval[end]))
     sol = solve(prob, Rodas5P(); saveat = t_eval, abstol = abstol, reltol = reltol)
 
     U = zeros(Float64, nx, length(t_eval))
@@ -685,10 +686,18 @@ function benchmark_speedup(
     sweep_νs = collect(range(cfg.ν_min, cfg.ν_max; length = sweep_size))
 
     # Warm-up all paths so JIT compilation is excluded
+    solve_burgers_mol(ν_mid; nx = mol_nx, t_eval = t_slice)
     solve_burgers_mol(ν_mid; nx = mol_nx, t_eval = t_eval)
     predict_field(pinn, x_eval, t_slice, ν_mid)
     predict_field(pinn, x_eval, t_eval, ν_mid)
     predict_sweep(pinn, x_eval, t_eval, sweep_νs)
+
+    mol_slice_times = Vector{Float64}(undef, n_trials)
+    for k in 1:n_trials
+        t0 = time_ns()
+        solve_burgers_mol(ν_mid; nx = mol_nx, t_eval = t_slice)
+        mol_slice_times[k] = (time_ns() - t0) / 1e6
+    end
 
     mol_times = Vector{Float64}(undef, n_trials)
     for k in 1:n_trials
@@ -711,6 +720,7 @@ function benchmark_speedup(
         field_times[k] = (time_ns() - t0) / 1e6
     end
 
+    mol_slice_ms = median(mol_slice_times)
     mol_single_ms = median(mol_times)
     pinn_slice_ms = median(slice_times)
     pinn_field_ms = median(field_times)
@@ -727,9 +737,10 @@ function benchmark_speedup(
     pinn_sweep_ms = (time_ns() - t0) / 1e6
 
     return SpeedupBenchmark(
+        mol_slice_ms,
         mol_single_ms,
         pinn_slice_ms,
-        mol_single_ms / pinn_slice_ms,
+        mol_slice_ms / pinn_slice_ms,
         pinn_field_ms,
         mol_single_ms / pinn_field_ms,
         sweep_size,

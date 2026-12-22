@@ -44,23 +44,23 @@ To see what the physics loss actually buys us, we also train a **data-only basel
 | Mean relative $L_2$ error (6 unseen $\nu$) | **0.57%** | 2.32% |
 | Mean relative $L_2$ error (all 9 $\nu$) | **0.71%** | 2.17% |
 | Mean PDE residual RMS $\|u_t + u u_x - \nu u_{xx}\|$ | **0.0223** | 0.2390 (**10.7× higher**) |
-| Training wall time (CPU) | 184.6 s (1,402 steps) | 14.3 s (802 steps) |
+| Training wall time (CPU) | 196.3 s (1,402 steps) | 15.7 s (802 steps) |
 
 Even without seeing a single simulation trajectory, the PINN achieves **4× lower error** on unseen viscosities and obeys the governing Burgers' PDE **10.7× more closely** than the data-only network.
 
 ### CPU inference speed
 
-| Query | Reference MOL (`Rodas5P`, $N_x = 101$) | PINN (`Lux.jl` Float32) | Speedup |
+| Query | Reference MOL (`Rodas5P`, $N_x = 201$) | PINN (`Lux.jl` Float32) | Speedup |
 | --- | --- | --- | --- |
-| Single time slice ($t = 0.6$, 101 points) | 34.52 ms | **0.025 ms** | **1,367×** |
-| Full space-time field ($101 \times 51 = 5{,}151$ points) | 34.52 ms | **1.17 ms** | **29.6×** |
-| Batched 50-viscosity sweep ($257{,}550$ points) | 1,444.9 ms | **78.39 ms** | **18.4×** |
+| Single time slice ($t = 0.6$, 101 points; MOL integrates $0 \to 0.6$) | 17.07 ms | **0.024 ms** | **717×** |
+| Full space-time field ($101 \times 51 = 5{,}151$ points; MOL integrates $0 \to 1.0$) | 22.36 ms | **0.994 ms** | **22.5×** |
+| Batched 50-viscosity sweep ($257{,}550$ points) | 1,222.8 ms | **67.25 ms** | **18.2×** |
 
 ### Figures
 
 ![PINN training loss and unseen-viscosity solution](outputs/01_pinn_training_and_solution.png)
 
-*Left: Two-stage `Adam` → `L-BFGS` physics loss convergence. Middle & right: Reference MOL solution vs. PINN prediction and pointwise error at unseen viscosity $\nu = 0.06$ (0.60% relative $L_2$ error).*
+*Left: Two-stage `Adam` → `L-BFGS` physics loss convergence. Middle & right: Reference MOL solution vs. PINN prediction and pointwise error at unseen viscosity $\nu = 0.04$ (0.93% relative $L_2$ error).*
 
 ![PINN vs data-only accuracy and PDE residual](outputs/02_pinn_vs_data_only_physics.png)
 
@@ -68,7 +68,7 @@ Even without seeing a single simulation trajectory, the PINN achieves **4× lowe
 
 ![CPU runtime speedup and shock profiles](outputs/03_speedup_and_shock_profiles.png)
 
-*Left: Sub-millisecond single-slice queries (0.025 ms), 1.17 ms full-field evaluations, and 18.4× faster 50-viscosity sweeps on CPU. Right: Accurate shock-front profiles at $t = 0.6$ across low, medium, and high unseen viscosities.*
+*Left: Accurate shock-front profiles at $t = 0.6$ across low, medium, and high viscosities. Right: Sub-millisecond single-slice (0.024 ms) and full-field (0.994 ms) queries plus 18.2× faster 50-viscosity sweeps on CPU.*
 
 ## Project layout
 
