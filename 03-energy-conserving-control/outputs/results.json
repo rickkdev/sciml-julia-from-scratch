@@ -1,0 +1,84 @@
+{
+  "training": {
+    "trajectory_count": 6,
+    "horizon_seconds": 4.0,
+    "hnn_initial_loss": 29.13717643831518,
+    "hnn_final_loss": 3.9230060962429226e-9,
+    "neural_ode_initial_trajectory_loss": 0.0589834836068879,
+    "neural_ode_final_trajectory_loss": 0.002090573661372282
+  },
+  "rollout": {
+    "initial_state": [
+      2.05,
+      -0.35
+    ],
+    "horizon_seconds": 60.0,
+    "metrics": {
+      "reference": {
+        "trajectory_rmse": 0.0,
+        "max_energy_drift": 3.085176558670355e-11,
+        "mean_energy_drift": 1.205070865927851e-11
+      },
+      "hnn_symplectic": {
+        "trajectory_rmse": 0.00040734754560414077,
+        "max_energy_drift": 3.481438120012115e-5,
+        "mean_energy_drift": 1.4464868502241073e-5
+      },
+      "hnn_tsit5": {
+        "trajectory_rmse": 0.00039045097474965337,
+        "max_energy_drift": 3.9070956376008326e-5,
+        "mean_energy_drift": 1.6795612912769357e-5
+      },
+      "neural_ode": {
+        "trajectory_rmse": 3.3781006771816755,
+        "max_energy_drift": 4.167531289773173,
+        "mean_energy_drift": 2.6029382092319855
+      }
+    },
+    "learned_energy_metrics": {
+      "hnn_symplectic": {
+        "max_energy_drift": 1.1544738498514562e-9,
+        "mean_energy_drift": 4.0085412498818754e-10
+      },
+      "hnn_tsit5": {
+        "max_energy_drift": 5.959643210928789e-6,
+        "mean_energy_drift": 2.375169175231892e-6
+      }
+    }
+  },
+  "control": {
+    "horizon_seconds": 4.0,
+    "learned": {
+      "final_angle_error": 0.001397669653526279,
+      "final_momentum": 0.0018676425245951706,
+      "hold_max_angle_error": 0.0035518668581278057,
+      "hold_max_momentum": 0.006915990015730732
+    },
+    "physical": {
+      "final_angle_error": 0.0077617949050599044,
+      "final_momentum": 0.018065294355130948,
+      "hold_max_angle_error": 0.0077617949050599044,
+      "hold_max_momentum": 0.018065294355130948
+    },
+    "control_effort": 82.30723253778099,
+    "initial_loss": 32.704306903125456,
+    "final_loss": 1.9460687303063766,
+    "torque_coefficients": [
+      -1.7084125179801957,
+      0.5557876793696814,
+      1.8227977290231707,
+      5.395138952964073,
+      8.15268391789425,
+      10.269410855269609,
+      8.941910502217297,
+      5.897179661452751,
+      1.5110335265985106,
+      -0.2431712581453546,
+      -2.186191194307288,
+      0.5982001797467397,
+      0.020634979488390524,
+      -0.05916783130006632,
+      0.05639366928162824
+    ]
+  }
+}
